@@ -12,17 +12,19 @@ export default class XmlNode {
   constructor(tagname) {
     this.tagname = tagname;
     this.child = []; //nested tags, text, cdata, comments in order
-    this[":@"] = Object.create(null); //attributes map
+    this["a"] = Object.create(null); //attributes map
   }
+
   add(key, val) {
     // this.child.push( {name : key, val: val, isCdata: isCdata });
     if (key === "__proto__") key = "#__proto__";
     this.child.push({ [key]: val });
   }
+
   addChild(node, startIndex) {
     if (node.tagname === "__proto__") node.tagname = "#__proto__";
-    if (node[":@"] && Object.keys(node[":@"]).length > 0) {
-      this.child.push({ [node.tagname]: node.child, [":@"]: node[":@"] });
+    if (node["a"] && Object.keys(node["a"]).length > 0) {
+      this.child.push({ [node.tagname]: node.child, ["a"]: node["a"] });
     } else {
       this.child.push({ [node.tagname]: node.child });
     }
@@ -44,9 +46,11 @@ export default class XmlNode {
     // previously completed sibling whose endIndex must not be overwritten
     if (lastChild !== undefined && lastChild[METADATA_SYMBOL] !== undefined
       && lastChild[METADATA_SYMBOL].endIndex === undefined) {
+        
       lastChild[METADATA_SYMBOL].endIndex = endIndex;
     }
   }
+
   /** symbol used for metadata */
   static getMetaDataSymbol() {
     return METADATA_SYMBOL;

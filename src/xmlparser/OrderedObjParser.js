@@ -4,12 +4,12 @@
 import { getAllMatches, isExist, DANGEROUS_PROPERTY_NAMES, criticalProperties } from '../util.js';
 import xmlNode from './xmlNode.js';
 import DocTypeReader from './DocTypeReader.js';
-import toNumber from "strnum";
-import getIgnoreAttributesFn from "../ignoreAttributes.js";
+import toNumber from 'strnum';
+import getIgnoreAttributesFn from '../ignoreAttributes.js';
 import { Expression, Matcher } from 'path-expression-matcher';
 import { ExpressionSet } from 'path-expression-matcher';
 import { EntityDecoder, XML, CURRENCY, COMMON_HTML, ENTITY_ACTION } from '@nodable/entities';
-import { isUnsafe, HTML as HTML_CONTEXT, XML as XML_CONTEXT } from "is-unsafe"
+import { isUnsafe, HTML as HTML_CONTEXT, XML as XML_CONTEXT } from 'is-unsafe'
 
 
 // const regx =
@@ -378,7 +378,7 @@ const parseXml = function (xmlData) {
           childNode.add(options.textNodeName, "");
 
           if (tagData.tagName !== tagData.tagExp && tagData.attrExpPresent && options.ignoreAttributes !== true) {
-            childNode[":@"] = attsMap
+            childNode["a"] = attsMap
           }
           const startIndex = options.captureMetaData ? getOriginalIndex(i, crlfPositions) : i;
           this.addChild(currentNode, childNode, this.readonlyMatcher, startIndex);
@@ -541,7 +541,7 @@ const parseXml = function (xmlData) {
           const childNode = new xmlNode(tagName);
 
           if (prefixedAttrs) {
-            childNode[":@"] = prefixedAttrs;
+            childNode["a"] = prefixedAttrs;
           }
 
           // For stop nodes, store raw content as-is without any processing
@@ -562,7 +562,7 @@ const parseXml = function (xmlData) {
 
             const childNode = new xmlNode(tagName);
             if (prefixedAttrs) {
-              childNode[":@"] = prefixedAttrs;
+              childNode["a"] = prefixedAttrs;
             }
             this.addChild(currentNode, childNode, this.readonlyMatcher, startIndex);
 
@@ -575,7 +575,7 @@ const parseXml = function (xmlData) {
           else if (options.unpairedTagsSet.has(tagName)) {//unpaired tag
             const childNode = new xmlNode(tagName);
             if (prefixedAttrs) {
-              childNode[":@"] = prefixedAttrs;
+              childNode["a"] = prefixedAttrs;
             }
             this.addChild(currentNode, childNode, this.readonlyMatcher, startIndex);
 
@@ -597,7 +597,7 @@ const parseXml = function (xmlData) {
             this.tagsNodeStack.push(currentNode);
 
             if (prefixedAttrs) {
-              childNode[":@"] = prefixedAttrs;
+              childNode["a"] = prefixedAttrs;
             }
             this.addChild(currentNode, childNode, this.readonlyMatcher, startIndex);
             currentNode = childNode;
@@ -630,7 +630,7 @@ function addChild(currentNode, childNode, matcher, startIndex) {
 
   // Pass jPath string or matcher based on options.jPath setting
   const jPathOrMatcher = this.options.jPath ? matcher.toString() : matcher;
-  const result = this.options.updateTag(childNode.tagname, jPathOrMatcher, childNode[":@"])
+  const result = this.options.updateTag(childNode.tagname, jPathOrMatcher, childNode["a"])
   if (result === false) {
     //do nothing
   } else if (typeof result === "string") {
@@ -685,7 +685,7 @@ function saveTextToParentTag(textData, parentNode, matcher, isLeafNode) {
       parentNode.tagname,
       matcher,
       false,
-      parentNode[":@"] ? Object.keys(parentNode[":@"]).length !== 0 : false,
+      parentNode["a"] ? Object.keys(parentNode["a"]).length !== 0 : false,
       isLeafNode);
 
     if (textData !== undefined && textData !== "")

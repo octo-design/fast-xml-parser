@@ -10,90 +10,19 @@ const __dirname = dirname(__filename);
 
 export default [
     {
-        entry: "./src/fxp.js",
-        mode: "production",
-        output: {
-            path: __dirname,
-            filename: "./lib/fxp.cjs",
-            // library: "fxp",
-            libraryTarget: "commonjs2"
-        },
-        target: "node"
-    },{
         context: __dirname,
         entry: "./src/fxp.js",
-        mode: "production",
+        mode: "development",
         devtool: "source-map",
         output: {
             path: __dirname,
-            filename: "./lib/fxp.min.js",
-            library: "fxp",
-            libraryTarget: "umd",
-            globalObject: "this"
+            filename: "./lib/fxp.mjs",
+            library: {
+                type: "module"
+            }
         },
-        module: {
-            rules: [
-                {
-                    test: /\.js$/,
-                    loader: "babel-loader"
-                }
-            ]
-        },
-        target: "web"
-    },{
-        context: __dirname,
-        entry: "./src/xmlbuilder/json2xml.js",
-        mode: "production",
-        devtool: "source-map",
-        output: {
-            path: __dirname,
-            filename: "./lib/fxbuilder.min.js",
-            library: "XMLBuilder",
-            libraryTarget: "umd",
-            globalObject: "this"
-        },
-        module: {
-            rules: [
-                {
-                    test: /\.js$/,
-                    loader: "babel-loader"
-                }
-            ]
-        },
-        target: "web"
-    },{
-        context: __dirname,
-        entry: "./src/xmlparser/XMLParser.js",
-        mode: "production",
-        devtool: "source-map",
-        output: {
-            path: __dirname,
-            filename: "./lib/fxparser.min.js",
-            library: "XMLParser",
-            libraryTarget: "umd",
-            globalObject: "this"    
-
-        },
-        module: {
-            rules: [
-                {
-                    test: /\.js$/,
-                    loader: "babel-loader"
-                }
-            ]
-        },
-        target: "web"
-    },{
-        context: __dirname,
-        entry: "./src/validator.js",
-        mode: "production",
-        devtool: "source-map",
-        output: {
-            path: __dirname,
-            filename: "./lib/fxvalidator.min.js",
-            library: "XMLValidator",
-            libraryTarget: "umd",
-            globalObject: "this"
+        experiments: {
+            outputModule: true
         },
         module: {
             rules: [
