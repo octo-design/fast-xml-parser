@@ -207,6 +207,7 @@ function attrValue(match) {
 
 function buildAttributesMap(attrStr, jPath, tagName, force = false) {
   const options = this.options;
+
   if (force === true || (options.ignoreAttributes !== true && typeof attrStr === 'string')) {
     // attrStr = attrStr.replace(/\r?\n/g, ' ');
     //attrStr = attrStr || attrStr.trim();
@@ -218,8 +219,9 @@ function buildAttributesMap(attrStr, jPath, tagName, force = false) {
     // Pre-process values once: trim + entity replacement
     // Reused in both matcher update and second pass
     const processedVals = new Array(len);
-    let hasRawAttrs = false;
     const rawAttrsForMatcher = {};
+    
+    let hasRawAttrs = false;
 
     for (let i = 0; i < len; i++) {
       const attrName = this.resolveNameSpace(matches[i][1]);
@@ -227,7 +229,9 @@ function buildAttributesMap(attrStr, jPath, tagName, force = false) {
 
       if (attrName.length && oldVal !== undefined) {
         let val = oldVal;
+
         if (options.trimValues) val = val.trim();
+
         val = this.replaceEntitiesValue(val, tagName, this.readonlyMatcher);
         processedVals[i] = val;
 
@@ -246,6 +250,7 @@ function buildAttributesMap(attrStr, jPath, tagName, force = false) {
 
     // Second pass: apply processors, build final attrs
     let hasAttrs = false;
+
     for (let i = 0; i < len; i++) {
       const attrName = this.resolveNameSpace(matches[i][1]);
 
@@ -257,20 +262,40 @@ function buildAttributesMap(attrStr, jPath, tagName, force = false) {
         if (options.transformAttributeName) {
           aName = options.transformAttributeName(aName);
         }
+
         aName = sanitizeName(aName, options);
 
         if (attrValue(matches[i]) !== undefined) {
           // Reuse already-processed value — no double entity replacement
-          const oldVal = processedVals[i];
+          // const oldVal = processedVals[i];
+          // const newVal = options.attributeValueProcessor(attrName, oldVal, jPathStr);
 
+          // if (newVal === null || newVal === undefined) {
+          //   attrs[aName] = oldVal;
+          // } else if (typeof newVal !== typeof oldVal || newVal !== oldVal) {
+          //   attrs[aName] = newVal;
+          // } else {
+          //   // attrs[aName] = parseValue(oldVal, options.parseAttributeValue, options.numberParseOptions);
+          //   attrs[aName] = parseAttributeValue(oldVal);
+          // }
+
+          const oldVal = processedVals[i];
           const newVal = options.attributeValueProcessor(attrName, oldVal, jPathStr);
+
           if (newVal === null || newVal === undefined) {
-            attrs[aName] = oldVal;
+            value = oldVal;
           } else if (typeof newVal !== typeof oldVal || newVal !== oldVal) {
-            attrs[aName] = newVal;
+            value = newVal;
+          } else if (aName === '@_style') {
+            attrs['@_props'] = parseStyleAttribute(newVal);
           } else {
-            attrs[aName] = parseValue(oldVal, options.parseAttributeValue, options.numberParseOptions);
+            const name = aName.startsWith(options.attributeNamePrefix)
+              ? aName.slice(options.attributeNamePrefix.length)
+              : aName;
+
+            (attrs['@_attrs'] ??= {})[name] = parseAttributeValue(oldVal);
           }
+
           hasAttrs = true;
         } else if (options.allowBooleanAttributes) {
           attrs[aName] = true;
@@ -283,12 +308,62 @@ function buildAttributesMap(attrStr, jPath, tagName, force = false) {
 
     if (options.attributesGroupName && !options.preserveOrder) {
       const attrCollection = {};
+
       attrCollection[options.attributesGroupName] = attrs;
+
       return attrCollection;
     }
+
     return attrs;
   }
 }
+
+/**
+ * Parses an inline CSS style attribute.
+ *
+ * @private
+ * @param {string} value
+ */
+function parseStyleAttribute(value) {
+  const result = {};
+
+  for (const declaration of value.split(';')) {
+    const separator = declaration.indexOf(':');
+
+    if (separator === -1) continue;
+
+    const property = declaration.slice(0, separator).trim();
+    const raw_value = declaration.slice(separator + 1).trim();
+
+    if (!property) continue;
+
+    const match = /^(-?(?:\d+\.?\d*|\.\d+))([a-zA-Z%]*)$/.exec(raw_value);
+
+    result[property] = match
+      ? { value: Number(match[1]), unit: match[2] || null }
+      : { value: raw_value, unit: null };
+  }
+
+  return result;
+}
+
+/**
+ * Converts a string attribute value into an `unit` / `value` object.
+ * 
+ * @private
+ * @param {*} value 
+ * @returns {{ value: any, unit: any }}
+ */
+function parseAttributeValue(value) {
+  const match = /^(-?(?:\d+\.?\d*|\.\d+))([a-zA-Z%]*)$/.exec(value);
+
+  if (!match) {
+    return { value, unit: null };
+  }
+
+  return { value: Number(match[1]), unit: match[2] || null };
+}
+
 const parseXml = function (xmlData) {
   const options = this.options;
   const crlfPositions = options.captureMetaData ? [] : undefined;
@@ -364,23 +439,30 @@ const parseXml = function (xmlData) {
         if (!tagData) throw new Error("Pi Tag is not closed.");
 
         textData = this.saveTextToParentTag(textData, currentNode, this.readonlyMatcher);
+
         const attsMap = this.buildAttributesMap(tagData.tagExp, this.matcher, tagData.tagName, true);
+
         if (attsMap) {
           const ver = attsMap[this.options.attributeNamePrefix + "version"];
+
           this.entityDecoder.setXmlVersion(Number(ver) || 1.0);
+
           docTypeReader.setXmlVersion(Number(ver) || 1.0);
         }
+
         if ((options.ignoreDeclaration && tagData.tagName === "?xml") || options.ignorePiTags) {
           //do nothing
         } else {
-
           const childNode = new xmlNode(tagData.tagName);
+
           childNode.add(options.textNodeName, "");
 
           if (tagData.tagName !== tagData.tagExp && tagData.attrExpPresent && options.ignoreAttributes !== true) {
             childNode["a"] = attsMap
           }
+
           const startIndex = options.captureMetaData ? getOriginalIndex(i, crlfPositions) : i;
+
           this.addChild(currentNode, childNode, this.readonlyMatcher, startIndex);
 
           if (options.captureMetaData) {
@@ -388,7 +470,6 @@ const parseXml = function (xmlData) {
             currentNode.addEndIndex(getOriginalIndex(tagData.closeIndex + 2, crlfPositions));
           }
         }
-
 
         i = tagData.closeIndex + 1;
       } else if (c1 === 33
@@ -676,7 +757,6 @@ function replaceEntitiesValue(val, tagName, jPath) {
   return this.entityDecoder.decode(val);
 }
 
-
 function saveTextToParentTag(textData, parentNode, matcher, isLeafNode) {
   if (textData) { //store previously collected data as textNode
     if (isLeafNode === undefined) isLeafNode = parentNode.child.length === 0
@@ -748,6 +828,7 @@ function tagExpWithClosingIndex(xmlData, i, closingChar = ">") {
 
 function findClosingIndex(xmlData, str, i, errMsg) {
   const closingIndex = xmlData.indexOf(str, i);
+
   if (closingIndex === -1) {
     throw new Error(errMsg)
   } else {
@@ -757,26 +838,35 @@ function findClosingIndex(xmlData, str, i, errMsg) {
 
 function findClosingChar(xmlData, char, i, errMsg) {
   const closingIndex = xmlData.indexOf(char, i);
+
   if (closingIndex === -1) throw new Error(errMsg);
+
   return closingIndex; // no offset needed
 }
 
 function readTagExp(xmlData, i, removeNSPrefix, closingChar = ">") {
   const result = tagExpWithClosingIndex(xmlData, i + 1, closingChar);
+
   if (!result) return;
+
   let tagExp = result.data;
+
   const closeIndex = result.index;
   const separatorIndex = tagExp.search(/\s/);
+
   let tagName = tagExp;
   let attrExpPresent = true;
+
   if (separatorIndex !== -1) {//separate tag name and attributes expression
     tagName = tagExp.substring(0, separatorIndex);
     tagExp = tagExp.substring(separatorIndex + 1).trimStart();
   }
 
   const rawTagName = tagName;
+
   if (removeNSPrefix) {
     const colonIndex = tagName.indexOf(":");
+
     if (colonIndex !== -1) {
       tagName = tagName.substr(colonIndex + 1);
       attrExpPresent = tagName !== result.data.substr(colonIndex + 1);
@@ -791,6 +881,7 @@ function readTagExp(xmlData, i, removeNSPrefix, closingChar = ">") {
     rawTagName: rawTagName,
   }
 }
+
 /**
  * find paired tag for a stop node
  * @param {string} xmlData 
@@ -865,8 +956,8 @@ function readStopNodeData(xmlData, tagName, i) {
 
 function parseValue(val, shouldParse, options) {
   if (shouldParse && typeof val === 'string') {
-    //console.log(options)
     const newval = val.trim();
+
     if (newval === 'true') return true;
     else if (newval === 'false') return false;
     else return toNumber(val, options);
@@ -892,16 +983,18 @@ function fromCodePoint(str, base, prefix) {
 function transformTagName(fn, tagName, tagExp, options) {
   if (fn) {
     const newTagName = fn(tagName);
+    
     if (tagExp === tagName) {
       tagExp = newTagName
     }
+
     tagName = newTagName;
   }
+
   tagName = sanitizeName(tagName, options);
+
   return { tagName, tagExp };
 }
-
-
 
 function sanitizeName(name, options) {
   if (criticalProperties.includes(name)) {
@@ -909,5 +1002,6 @@ function sanitizeName(name, options) {
   } else if (DANGEROUS_PROPERTY_NAMES.includes(name)) {
     return options.onDangerousProperty(name);
   }
+
   return name;
 }

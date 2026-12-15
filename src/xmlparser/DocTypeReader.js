@@ -10,6 +10,7 @@ export default class DocTypeReader {
     setXmlVersion(xmlVersion = 1.0) {
         this.xmlVersion = xmlVersion;
     }
+
     readDocType(xmlData, i) {
         const entities = Object.create(null);
         let entityCount = 0;
@@ -102,6 +103,7 @@ export default class DocTypeReader {
         }
         return { entities, i };
     }
+    
     readEntityExp(xmlData, i) {
         //External entities are not supported
         //    <!ENTITY ext SYSTEM "http://normal-website.com" >

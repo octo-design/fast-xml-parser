@@ -1,4 +1,5 @@
-"use strict";
+'use strict';
+
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 
@@ -9,29 +10,29 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 export default [
-    {
-        context: __dirname,
-        entry: "./src/fxp.js",
-        mode: "development",
-        devtool: "source-map",
-        output: {
-            path: __dirname,
-            filename: "./lib/fxp.mjs",
-            library: {
-                type: "module"
-            }
-        },
-        experiments: {
-            outputModule: true
-        },
-        module: {
-            rules: [
-                {
-                    test: /\.js$/,
-                    loader: "babel-loader"
-                }
-            ]
-        },
-        target: "web"
-    }
+  {
+    context: __dirname,
+    entry: "./src/fxp.js",
+    mode: "development",
+    devtool: "source-map",
+    output: {
+      path: __dirname,
+      filename: "./lib/fxp.mjs",
+      library: {
+        type: "module"
+      }
+    },
+    experiments: {
+      outputModule: true
+    },
+    module: {
+      rules: [
+        {
+          test: /\.js$/,
+          loader: "babel-loader"
+        }
+      ]
+    },
+    target: "web"
+  }
 ];

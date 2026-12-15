@@ -20,12 +20,15 @@
     }
   },
   "scripts": {
+    "copy": "cp -R ./lib/{fxp.mjs,fxp.mjs.map} ../octo/client/app.external/fx-parser",
     "test": "c8 --reporter=lcov --reporter=text jasmine spec/*spec.js",
     "test-types": "tsc --noEmit spec/typings/typings-test.ts",
     "unit": "jasmine",
     "perf": "node ./benchmark/perfTest3.js",
     "lint": "eslint src/**/*.js spec/**/*.js benchmark/**/*.js",
-    "bundle": "webpack --config webpack.cjs.config.js",
+    "build": "webpack --config webpack.cjs.config.js && npm run copy",
+    "build:types": "tsc -p tsconfig.types.json",
+    "build:all": "npm run build && npm run build:types",
     "prettier": "prettier --write src/**/*.js",
     "preversion": "npm test"
   },
