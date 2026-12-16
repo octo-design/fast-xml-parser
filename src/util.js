@@ -5,7 +5,7 @@ const nameChar = nameStartChar + '\\-.\\d\\u00B7\\u0300-\\u036F\\u203F-\\u2040';
 export const nameRegexp = '[' + nameStartChar + '][' + nameChar + ']*';
 const regexName = new RegExp('^' + nameRegexp + '$');
 
-export function getall_matches(string, regex) {
+export function getAllMatches(string, regex) {
   const matches = [];
 
   let match = regex.exec(string);

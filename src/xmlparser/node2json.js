@@ -88,7 +88,7 @@ function convertChildren(nodes, options) {
     //   continue;
     // }
 
-    const result = convertAttributes(node['a'], options);
+    const result = convertAttributes(name, node['a'], options);
 
     const element = {
       type: toType(result, name),
@@ -138,13 +138,35 @@ function convertSpecialNodes(nodes, type, options) {
 }
 
 /**
+ * Extracts position and dimensions from an SVG viewBox attribute.
+ *
+ * @param {string} viewBox
+ * @returns {{ x: number, y: number, width: number, height: number } | null}
+ */
+function getViewBoxSize(viewBox) {
+  const values = String(viewBox ?? '').trim().split(/[\s,]+/).map(Number);
+
+  if (values.length !== 4 || !values.every(Number.isFinite)) {
+    return null;
+  }
+
+  return {
+    x: values[0],
+    y: values[1],
+    width: values[2],
+    height: values[3]
+  };
+};
+
+/**
  * Converts the XML attribute map.
  *
  * @private
+ * @param {string} name
  * @param {object} attributes
  * @returns {object}
  */
-function convertAttributes(attributes, options) {
+function convertAttributes(name, attributes, options) {
   const result = {};
 
   if (!attributes) return result;
@@ -155,6 +177,18 @@ function convertAttributes(attributes, options) {
       : key;
 
     result[name] = attributes[key];
+  }
+
+  if (name.toLowerCase() === 'svg') {
+    const view = getViewBoxSize(result.attrs.viewBox.value);
+
+    delete result.attrs;
+
+    result.props ??= {};
+    result.props.top = { value: view.y, unit: 'px' };
+    result.props.left = { value: view.x, unit: 'px' };
+    result.props.width = { value: view.width, unit: 'px' };
+    result.props.height = { value: view.height, unit: 'px' };
   }
 
   return result;
