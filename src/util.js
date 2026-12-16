@@ -5,17 +5,23 @@ const nameChar = nameStartChar + '\\-.\\d\\u00B7\\u0300-\\u036F\\u203F-\\u2040';
 export const nameRegexp = '[' + nameStartChar + '][' + nameChar + ']*';
 const regexName = new RegExp('^' + nameRegexp + '$');
 
-export function getAllMatches(string, regex) {
+export function getall_matches(string, regex) {
   const matches = [];
+
   let match = regex.exec(string);
+
   while (match) {
-    const allmatches = [];
-    allmatches.startIndex = regex.lastIndex - match[0].length;
+    const all_matches = [];
+
+    all_matches.startIndex = regex.lastIndex - match[0].length;
+
     const len = match.length;
+
     for (let index = 0; index < len; index++) {
-      allmatches.push(match[index]);
+      all_matches.push(match[index]);
     }
-    matches.push(allmatches);
+
+    matches.push(all_matches);
     match = regex.exec(string);
   }
   return matches;
@@ -23,6 +29,7 @@ export function getAllMatches(string, regex) {
 
 export const isName = function (string) {
   const match = regexName.exec(string);
+
   return !(match === null || typeof match === 'undefined');
 }
 

@@ -5,9 +5,9 @@ const defaultOnDangerousProperty = (name) => {
   if (DANGEROUS_PROPERTY_NAMES.includes(name)) {
     return "__" + name;
   }
+
   return name;
 };
-
 
 export const defaultOptions = {
   preserveOrder: false,
@@ -57,7 +57,6 @@ export const defaultOptions = {
   onDangerousProperty: defaultOnDangerousProperty
 };
 
-
 /**
  * Validates that a property name is safe to use
  * @param {string} propertyName - The property name to validate
@@ -70,6 +69,7 @@ function validatePropertyName(propertyName, optionName) {
   }
 
   const normalized = propertyName.toLowerCase();
+
   if (DANGEROUS_PROPERTY_NAMES.some(dangerous => normalized === dangerous.toLowerCase())) {
     throw new Error(
       `[SECURITY] Invalid ${optionName}: "${propertyName}" is a reserved JavaScript keyword that could cause prototype pollution`
@@ -84,7 +84,8 @@ function validatePropertyName(propertyName, optionName) {
 }
 
 /**
- * Normalizes processEntities option for backward compatibility
+ * Normalizes processEntities option for backward compatibility.
+ * 
  * @param {boolean|object} value 
  * @returns {object} Always returns normalized object
  */
@@ -159,6 +160,6 @@ export const buildOptions = function (options) {
       return node;
     });
   }
-  //console.debug(built.processEntities)
+  
   return built;
 };

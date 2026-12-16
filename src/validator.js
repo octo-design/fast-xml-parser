@@ -200,6 +200,7 @@ function isWhiteSpace(char) {
  */
 function readPI(xmlData, i) {
   const start = i;
+  
   for (; i < xmlData.length; i++) {
     if (xmlData[i] == '?' || xmlData[i] == ' ') {
       //tagname
@@ -281,6 +282,7 @@ function readAttributeStr(xmlData, i) {
   let attrStr = '';
   let startChar = '';
   let tagClosed = false;
+
   for (; i < xmlData.length; i++) {
     if (xmlData[i] === doubleQuote || xmlData[i] === singleQuote) {
       if (startChar === '') {
@@ -298,6 +300,7 @@ function readAttributeStr(xmlData, i) {
     }
     attrStr += xmlData[i];
   }
+
   if (startChar !== '') {
     return false;
   }
@@ -344,6 +347,7 @@ function readAttributeStr(xmlData, i) {
 function scanAttributeTokens(attrStr) {
   const tokens = [];
   const len = attrStr.length;
+
   let i = 0;
 
   while (i < len) {
@@ -363,13 +367,17 @@ function scanAttributeTokens(attrStr) {
 
     // Attribute name — everything up to the next whitespace or '='.
     const nameStart = i;
+
     while (i < len && !isWhiteSpace(attrStr[i]) && attrStr[i] !== '=') i++;
+
     const name = attrStr.slice(nameStart, i);
 
     // Optional whitespace + '='.
     let equalsGroup; // whitespace + '=' text, or undefined if absent
     let j = i;
+
     while (j < len && isWhiteSpace(attrStr[j])) j++;
+
     if (j < len && attrStr[j] === '=') {
       equalsGroup = attrStr.slice(i, j + 1);
       i = j + 1;
@@ -379,10 +387,12 @@ function scanAttributeTokens(attrStr) {
     let quoteChar;
     let value;
     let k = i;
+
     while (k < len && isWhiteSpace(attrStr[k])) k++;
     if (k < len && (attrStr[k] === '"' || attrStr[k] === "'")) {
       const valueStart = k + 1;
       const closeIdx = attrStr.indexOf(attrStr[k], valueStart);
+
       if (closeIdx !== -1) {
         quoteChar = attrStr[k];
         value = attrStr.slice(valueStart, closeIdx);
@@ -394,6 +404,7 @@ function scanAttributeTokens(attrStr) {
     }
 
     const token = { startIndex: tokenStart };
+
     token[1] = leadingWs;
     token[2] = name;
     token[3] = equalsGroup;
@@ -430,9 +441,11 @@ function validateAttributeString(attrStr, options) {
                     return { err: { code:"InvalidAttr",msg:"attribute " + matches[i][2] + " has no value assigned."}};
                 } */
     const attrName = matches[i][2];
+
     if (!validateAttrName(attrName)) {
       return getErrorObject('InvalidAttr', "Attribute '" + attrName + "' is an invalid name.", getPositionFromMatch(matches[i]));
     }
+
     if (!Object.prototype.hasOwnProperty.call(attrNames, attrName)) {
       //check for duplicate attribute.
       attrNames[attrName] = 1;
@@ -446,16 +459,19 @@ function validateAttributeString(attrStr, options) {
 
 function validateNumberAmpersand(xmlData, i) {
   let re = /\d/;
+
   if (xmlData[i] === 'x') {
     i++;
     re = /[\da-fA-F]/;
   }
+
   for (; i < xmlData.length; i++) {
     if (xmlData[i] === ';')
       return i;
     if (!xmlData[i].match(re))
       break;
   }
+
   return -1;
 }
 

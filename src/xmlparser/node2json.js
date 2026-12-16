@@ -20,6 +20,25 @@ export default function prettify(node, options, matcher) {
 }
 
 /**
+ * Checks to see if the `d` path string is a compound path or just path.
+ * 
+ * @private
+ * @param {string} d 
+ * @returns {boolean}
+ */
+const isCompoundPath = (d) => {
+  return (d?.match(/[Mm]/g)?.length ?? 0) > 1;
+};
+
+const toType = (result, name) => {
+  if (name === 'svg') {
+    return 'icon';
+  }
+
+  return isCompoundPath(result?.attrs?.d?.value) ? 'compound' : name?.toLocaleLowerCase()
+}
+
+/**
  * Converts an ordered list of XML nodes.
  * 
  * @private
@@ -72,8 +91,8 @@ function convertChildren(nodes, options) {
     const result = convertAttributes(node['a'], options);
 
     const element = {
-      type: name,
-      node_name: name,
+      type: toType(result, name),
+      node_name: name?.toLowerCase(),
       name,
       props: result.props,
       attrs: result.attrs,

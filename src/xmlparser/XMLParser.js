@@ -12,9 +12,11 @@ export default class XMLParser {
   }
     
   /**
-   * Parse XML dats to JS object 
-   * @param {string|Uint8Array} xmlData 
-   * @param {boolean|Object} validationOption 
+   * Parse XML data to JS object.
+   * 
+   * @public
+   * @param {string | Uint8Array} xmlData 
+   * @param {boolean | Object} validationOption 
    */
   parse(xmlData, validationOption) {
     if (typeof xmlData !== "string" && xmlData.toString) {
@@ -42,9 +44,12 @@ export default class XMLParser {
     const orderedObjParser = new OrderedObjParser(this.options, this.externalEntities);
     // orderedObjParser.entityDecoder.setExternalEntities(this.externalEntities);
     const orderedResult = orderedObjParser.parseXml(xmlData);
-    
-    if (this.options.preserveOrder || orderedResult === undefined) return orderedResult;
-    else return prettify(orderedResult, this.options, orderedObjParser.matcher, orderedObjParser.readonlyMatcher);
+
+    if (this.options.preserveOrder || orderedResult === undefined) {
+      return orderedResult;
+    } else {
+      return prettify(orderedResult, this.options, orderedObjParser.matcher, orderedObjParser.readonlyMatcher);
+    }
   }
 
   /**

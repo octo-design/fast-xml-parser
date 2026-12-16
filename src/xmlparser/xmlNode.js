@@ -46,7 +46,7 @@ export default class XmlNode {
     // previously completed sibling whose endIndex must not be overwritten
     if (lastChild !== undefined && lastChild[METADATA_SYMBOL] !== undefined
       && lastChild[METADATA_SYMBOL].endIndex === undefined) {
-        
+
       lastChild[METADATA_SYMBOL].endIndex = endIndex;
     }
   }
